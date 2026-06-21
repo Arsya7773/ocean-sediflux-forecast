@@ -49,20 +49,24 @@ export default function Spatial() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <Card className="lg:col-span-3" title="Spatial EOF Patterns (Principal Components)" subtitle="Visualisasi Raster Kontinu dari SPATIAL_EOF_MODES.parquet">
           
-          <div className="flex gap-2 bg-white p-2 rounded-xl border border-[#C9D6DF] mb-4 w-fit shadow-sm">
-            {['EOF1', 'EOF2', 'EOF3'].map((mode) => (
-              <button
-                key={mode}
-                onClick={() => setActiveMode(mode as any)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
-                  activeMode === mode 
-                    ? "bg-[#1E2022] text-[#F0F5F9] shadow-md" 
-                    : "text-[#52616B] hover:bg-[#F0F5F9]"
-                }`}
-              >
-                Mode {mode.replace('EOF', '')}
-              </button>
-            ))}
+          {/* Tombol Kontrol Mode dengan Efek Sparkle */}
+          <div className="group relative rounded-xl p-[1px] mb-4 w-fit transition-all duration-300">
+            <div className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,transparent_35%,#0ea5e9_45%,#14b8a6_55%,transparent_85%)] animate-[spin_8s_linear_infinite] opacity-20 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />
+            <div className="relative z-10 flex gap-2 bg-white p-2 rounded-[11px] border border-[#C9D6DF]">
+              {['EOF1', 'EOF2', 'EOF3'].map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => setActiveMode(mode as any)}
+                  className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
+                    activeMode === mode 
+                      ? "bg-[#1E2022] text-[#F0F5F9] shadow-md" 
+                      : "text-[#52616B] hover:bg-[#F0F5F9]"
+                  }`}
+                >
+                  Mode {mode.replace('EOF', '')}
+                </button>
+              ))}
+            </div>
           </div>
 
           {errorStatus ? (
@@ -71,53 +75,58 @@ export default function Spatial() {
               <span className="text-[#52616B] font-medium text-sm">{errorStatus}</span>
             </div>
           ) : leaflet && eofData.length > 0 ? (
-            <div className="relative w-full rounded-xl overflow-hidden border border-[#C9D6DF] shadow-inner z-0">
-              <leaflet.MapContainer center={center} zoom={10} preferCanvas={true} className="h-[520px] w-full bg-[#1E2022]" scrollWheelZoom>
-                <leaflet.TileLayer
-                  attribution="Tiles &copy; Esri"
-                  url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                />
-                
-                {eofData.map((point, idx) => {
-                  const lat = point.lat || 0;
-                  const lon = point.lon || 0;
-                  const val = point[activeMode] || 0;
+            
+            /* Kontainer Peta dengan Efek Sparkle */
+            <div className="group relative rounded-xl p-[1px] overflow-hidden transition-all duration-500">
+              <div className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,transparent_35%,#0ea5e9_45%,#14b8a6_55%,transparent_85%)] animate-[spin_9s_linear_infinite] opacity-20 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />
+              <div className="relative z-10 w-full rounded-[11px] overflow-hidden border border-[#C9D6DF] shadow-inner bg-[#1E2022]">
+                <leaflet.MapContainer center={center} zoom={10} preferCanvas={true} className="h-[520px] w-full" scrollWheelZoom>
+                  <leaflet.TileLayer
+                    attribution="Tiles &copy; Esri"
+                    url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                  />
+                  
+                  {eofData.map((point, idx) => {
+                    const lat = point.lat || 0;
+                    const lon = point.lon || 0;
+                    const val = point[activeMode] || 0;
 
-                  if (lat === 0 && lon === 0) return null;
+                    if (lat === 0 && lon === 0) return null;
 
-                  const bounds: [[number, number], [number, number]] = [
-                    [lat - gridOffset, lon - gridOffset],
-                    [lat + gridOffset, lon + gridOffset]
-                  ];
+                    const bounds: [[number, number], [number, number]] = [
+                      [lat - gridOffset, lon - gridOffset],
+                      [lat + gridOffset, lon + gridOffset]
+                    ];
 
-                  return (
-                    <leaflet.Rectangle 
-                      key={`${idx}-${activeMode}`} 
-                      bounds={bounds}
-                      pathOptions={{ 
-                        color: getDivergingColor(val), 
-                        fillColor: getDivergingColor(val), 
-                        fillOpacity: 0.85, 
-                        stroke: false 
-                      }}
-                    >
-                      <leaflet.Tooltip>
-                        <div className="font-sans text-xs">
-                          <strong>{activeMode}:</strong> {Number(val).toFixed(5)}<br/>
-                          <span className="text-[#52616B]">Lat: {Number(lat).toFixed(4)} | Lon: {Number(lon).toFixed(4)}</span>
-                        </div>
-                      </leaflet.Tooltip>
-                    </leaflet.Rectangle>
-                  );
-                })}
-              </leaflet.MapContainer>
+                    return (
+                      <leaflet.Rectangle 
+                        key={`${idx}-${activeMode}`} 
+                        bounds={bounds}
+                        pathOptions={{ 
+                          color: getDivergingColor(val), 
+                          fillColor: getDivergingColor(val), 
+                          fillOpacity: 0.85, 
+                          stroke: false 
+                        }}
+                      >
+                        <leaflet.Tooltip>
+                          <div className="font-sans text-xs">
+                            <strong>{activeMode}:</strong> {Number(val).toFixed(5)}<br/>
+                            <span className="text-[#52616B]">Lat: {Number(lat).toFixed(4)} | Lon: {Number(lon).toFixed(4)}</span>
+                          </div>
+                        </leaflet.Tooltip>
+                      </leaflet.Rectangle>
+                    );
+                  })}
+                </leaflet.MapContainer>
 
-              <div className="absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur-sm p-3 rounded-lg border border-[#C9D6DF] shadow-md">
-                <div className="text-[10px] font-bold text-[#1E2022] uppercase tracking-widest mb-2 text-center">Intensitas Mode</div>
-                <div className="h-2 w-32 rounded-full mb-1" style={{ background: 'linear-gradient(90deg, blue, white, red)' }}></div>
-                <div className="flex justify-between text-[10px] font-bold text-[#52616B]">
-                  <span>Negatif</span>
-                  <span>Positif</span>
+                <div className="absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur-sm p-3 rounded-lg border border-[#C9D6DF] shadow-md">
+                  <div className="text-[10px] font-bold text-[#1E2022] uppercase tracking-widest mb-2 text-center">Intensitas Mode</div>
+                  <div className="h-2 w-32 rounded-full mb-1" style={{ background: 'linear-gradient(90deg, blue, white, red)' }}></div>
+                  <div className="flex justify-between text-[10px] font-bold text-[#52616B]">
+                    <span>Negatif</span>
+                    <span>Positif</span>
+                  </div>
                 </div>
               </div>
             </div>
