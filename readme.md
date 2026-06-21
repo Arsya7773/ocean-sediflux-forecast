@@ -92,47 +92,40 @@ pip install fastapi uvicorn duckdb pandas xarray scipy netCDF4
 
 # Run the backend server
 uvicorn main:app --reload --port 8000
+```
+*The backend will now serve data at `http://localhost:8000`.*
 
-The backend will now serve data at http://localhost:8000.
-
-3. Start the Frontend Dashboard
+### 3. Start the Frontend Dashboard
 Open a new terminal window:
-
+```bash
 # Install Node dependencies
 npm install
 
 # Start the Vite development server
 npm run dev
+```
+*The dashboard is now accessible at `http://localhost:8080` (or the port specified by Vite).*
 
-The dashboard is now accessible at http://localhost:8080 (or the port specified by Vite).
+---
 
-🔬 Scientific Conclusions
+## 🔬 Scientific Conclusions
 Based on the SHAP analysis conducted in this project, the sequence of feature contribution to SSC prediction is:
+1. Historical SSC (`SSC_NOW`)
+2. Spatial Variance (`SSC EOF`)
+3. Spectral Energy (`STFT`)
+4. Current Dynamics (`EOF Current`)
+5. Climate Anomalies (`DMI`)
+6. Tidal Energy (`Tide`)
 
-Historical SSC (SSC_NOW)
+---
 
-Spatial Variance (SSC EOF)
-
-Spectral Energy (STFT)
-
-Current Dynamics (EOF Current)
-
-Climate Anomalies (DMI)
-
-Tidal Energy (Tide)
-
-👨‍💻 Contributors
+## 👨‍💻 Contributors
 Developed for Oceanographic Data Analysis Method course.
 
-Machine Learning, Feature Engineering & Modeling:
+**Machine Learning, Feature Engineering & Modeling:**
+* M. Rahmadhany Ajie S. (12923081)
+* Mohammad Khalif Mahadi (12923106)
+* M. A'bid Arsyad Majid (12923108)
 
-M. RAHMADHANY AJIE S. 
-12923081 
-
-MOHAMMAD KHALIF MAHADI 
-12923106 
-
-M. A’BID ARSYAD MAJID 
-12923108 
-
-System Architecture & Full-Stack Development: M. A'bid Arsyad Majid
+**System Architecture & Full-Stack Development:**
+* M. A'bid Arsyad Majid (12923108)
