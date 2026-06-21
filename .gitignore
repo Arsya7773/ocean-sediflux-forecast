@@ -1,0 +1,17 @@
+# Dependencies & OS
+node_modules/
+.venv/
+__pycache__/
+.DS_Store
+
+# Data Files
+data/*.parquet
+data/*.nc
+data/*.csv
+data/*.json
+OUTPUT/
+
+# Env & Build
+.env
+.env.local
+dist/
